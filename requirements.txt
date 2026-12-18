@@ -1,0 +1,26 @@
+# Core Multi-Agent & LLM
+langgraph>=0.2.60
+langchain-core>=0.3.25
+google-genai>=1.0.0
+pydantic>=2.9.0
+python-dotenv>=1.0.1
+
+# Vector Store & Embeddings
+chromadb==1.5.9
+sentence-transformers>=3.0.0
+
+# Data & Numerical
+pandas>=2.2.0
+numpy>=1.26.0
+
+# UI & Visualization
+streamlit>=1.40.0
+matplotlib>=3.9.0
+plotly>=5.24.0
+
+# Testing
+pytest>=8.3.0
+
+# Document Generation (for academic deliverables)
+python-pptx>=1.0.2
+reportlab>=4.2.5
