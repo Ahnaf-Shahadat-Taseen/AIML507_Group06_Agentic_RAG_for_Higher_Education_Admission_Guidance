@@ -1,0 +1,13 @@
+question_id,category,raw_top10_count,raw_unique_answers,raw_redundancy_rate,raw_unique_urls,raw_mean_similarity,diverse_count,diverse_unique_answers,diverse_redundancy_rate,diverse_unique_urls,diverse_mean_similarity
+Q01,general_admissions,10,6,0.4,6,0.7265,10,8,0.2,8,0.7227
+Q02,required_documents,10,9,0.1,10,0.6835,10,9,0.1,10,0.6835
+Q03,program_discovery,10,9,0.1,7,0.5584,10,9,0.1,7,0.5584
+Q04,personalized_profile,10,10,0.0,9,0.5217,10,10,0.0,9,0.5217
+Q05,english_proficiency,10,3,0.7,3,0.735,9,6,0.3333,6,0.7275
+Q06,missing_program_name,10,10,0.0,8,0.5629,10,10,0.0,8,0.5629
+Q07,program_specific,10,8,0.2,6,0.6725,10,9,0.1,6,0.672
+Q08,out_of_scope_university,10,7,0.3,7,0.5611,10,8,0.2,8,0.5608
+Q09,program_mismatch_risk,10,7,0.3,8,0.6197,10,9,0.1,9,0.6095
+Q10,re_retrieval_trigger,10,8,0.2,9,0.6135,10,8,0.2,9,0.6135
+Q11,tuition_and_funding,10,10,0.0,7,0.6379,10,10,0.0,7,0.6379
+Q12,unanswerable_detail,10,8,0.2,7,0.5131,10,8,0.2,7,0.5131
