@@ -260,7 +260,7 @@ This application uses a Streamlit interface. It has been demonstrated locally an
 
 **To add your live app link**, replace this line with the actual deployed URL after verifying it works:
 
-`Live demo URL: add your verified Streamlit deployment URL here`
+Live demo URL: https://aiml507group06agenticragforhighereducationadmissionguidance-x8.streamlit.app/
 
 Suggested demo flow: enter an admission question → optionally provide BSc, discipline, GPA, university, and language scores → run the four-agent workflow → inspect checklist and source evidence → switch to the Traditional RAG baseline for comparison → review the agent workflow trace.
 
