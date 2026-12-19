@@ -282,7 +282,6 @@ Applicants should independently confirm any decision-critical requirement using 
 **Course:** CSE506 / AIML507  
 **Project:** `Agentic_RAG_for_Higher_Education_Admission_Guidance`
 
-The academic package should include an **IEEE-format 4–6-page report (excluding references)**, its editable LaTeX/Word source, presentation in PDF and PPTX, runnable source code, sample data or clear access instructions, an evaluation script, and saved measured results. Include the group members' actual contributions and verified citations in the final report.
 
 ---
 
