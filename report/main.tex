@@ -1,0 +1,606 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{url}
+
+
+\title{Agentic RAG for Higher Education Admission Guidance}
+
+\author{\IEEEauthorblockN{Mahia Mehrun Safa}
+\IEEEauthorblockA{\textit{Student ID: 2026-2-74-005}\\
+\textit{East West University, Dhaka, Bangladesh}\\
+mehrunmahia@gmail.com}
+
+{Ahnaf Shahadat Taseen}
+\IEEEauthorblockA{\textit{Student ID: 2026-2-74-033}\\
+\textit{East West University, Dhaka, Bangladesh}\\
+taseen2001@gmail.com}
+
+{Sadika Parvin Mumu}
+\IEEEauthorblockA{\textit{Student ID: 2026-2-74-010}\\
+\textit{East West University, Dhaka, Bangladesh}\\
+sadikamumusadika@gmail.com}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Graduate applicants frequently encounter fragmented 
+admission information, program-specific requirements, 
+and uncertainty regarding academic eligibility. 
+Conventional retrieval-augmented generation (RAG) 
+systems may retrieve redundant or irrelevant evidence 
+and generate insufficiently supported recommendations. 
+This study proposes a four-agent RAG framework for 
+graduate admission guidance at the University of Toronto. 
+A central LangGraph orchestrator coordinates query 
+planning, university research, evidence verification, 
+and personalized academic guidance through a bounded 
+re-retrieval mechanism. The knowledge base consists 
+of 3,735 text chunks derived from the CPath dataset, 
+encoded into 384-dimensional MiniLM embeddings and 
+indexed using ChromaDB. Experimental evaluation across 
+12 questions demonstrates a reduction in retrieval 
+redundancy from 20.83\% to 12.78\%, while the mean number 
+of unique source URLs increases from 7.25 to 7.83. 
+End-to-end evaluation reveals additional computational 
+overhead, with mean response latency increasing from 
+2.62 to 9.12 seconds and mean token usage from 2,669 
+to 13,484.5. The framework is deployed through Streamlit 
+Community Cloud, demonstrating its practical 
+integration of personalized guidance, evidence 
+traceability, and uncertainty management. The findings 
+highlight a trade-off between retrieval diversity and 
+computational efficiency, while independent answer-quality 
+evaluation remains necessary.
+\end{abstract}
+\begin{IEEEkeywords}
+Agentic RAG, multi-agent systems, higher education, semantic retrieval, evidence verification, admission guidance, Streamlit Dashboard.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Prospective graduate students frequently navigate multiple 
+university and departmental websites to obtain information 
+regarding academic prerequisites, program availability, 
+language proficiency, application documents, and funding 
+opportunities. Such information is often fragmented, 
+duplicated, program-dependent, or outdated. International 
+applicants face additional challenges in interpreting 
+academic equivalencies and determining eligibility based 
+on their individual qualifications. These challenges 
+motivate the development of an intelligent admission 
+guidance system capable of providing personalized, 
+evidence-aware, and transparent recommendations.
+
+Retrieval-Augmented Generation (RAG) integrates external 
+knowledge retrieval with language generation to improve 
+contextual grounding and information accessibility 
+\cite{lewis2020rag}. However, conventional single-pass 
+RAG may retrieve redundant or contextually inappropriate 
+passages, overlook program-specific requirements, and 
+generate unsupported claims. Its limited ability to 
+investigate insufficient evidence further restricts 
+its suitability for personalized admission guidance.
+
+To address these challenges, this study proposes a 
+four-agent RAG framework coordinated by a central 
+LangGraph orchestrator. The framework integrates 
+structured query planning, diversity-aware semantic 
+retrieval, claim-level evidence verification, conditional 
+re-retrieval, and profile-based academic guidance. 
+The system constructs an evidence-aware eligibility 
+checklist while explicitly identifying unsupported 
+claims and missing information.
+
+The proposed framework is evaluated against conventional 
+RAG in terms of retrieval diversity and computational 
+efficiency. Furthermore, its deployment on Streamlit 
+Community Cloud demonstrates practical accessibility 
+through an interactive platform for admission queries, 
+personalized recommendations, evidence inspection, 
+and agent workflow visualization.
+
+\subsection{Research Objectives}
+
+\begin{itemize}
+    \item \textbf{RO1:} To develop and deploy a 
+    four-agent RAG framework with centralized 
+    orchestration for evidence-based and personalized 
+    higher education admission guidance.
+
+    \item \textbf{RO2:} To implement diversity-aware 
+    semantic retrieval that reduces evidence redundancy 
+    and enhances source diversity.
+
+    \item \textbf{RO3:} To integrate claim-level evidence 
+    verification for identifying unsupported information 
+    and maintaining program-specific alignment.
+
+    \item \textbf{RO4:} To incorporate bounded conditional 
+    re-retrieval for addressing evidence insufficiency, 
+    uncertainty, and unresolved admission requirements.
+
+    \item \textbf{RO5:} To evaluate the proposed framework 
+    against conventional RAG in terms of retrieval diversity 
+    and computational efficiency, while establishing 
+    a basis for subsequent answer-quality evaluation.
+\end{itemize}
+
+\subsection{Research Questions}
+
+\begin{itemize}
+    \item \textbf{RQ1:} How can a multi-agent RAG framework 
+    provide evidence-based and personalized higher 
+    education admission guidance?
+
+    \item \textbf{RQ2:} To what extent can diversity-aware 
+    retrieval reduce redundant evidence and improve 
+    source diversity compared with conventional retrieval?
+
+    \item \textbf{RQ3:} How can evidence verification 
+    identify unsupported claims and program-specific 
+    information mismatches?
+
+    \item \textbf{RQ4:} How can conditional re-retrieval 
+    address incomplete evidence and missing admission 
+    information?
+
+    \item \textbf{RQ5:} How does the proposed multi-agent 
+    RAG framework compare with conventional RAG in terms 
+    of answer quality and computational efficiency?
+\end{itemize}
+
+\section{Related Work}
+
+Lewis et al. introduced Retrieval-Augmented Generation 
+(RAG) by integrating parametric language generation 
+with an external dense retrieval index \cite{lewis2020rag}. 
+Although RAG improves knowledge grounding, conventional 
+single-pass retrieval may introduce redundant, irrelevant, 
+or contextually inappropriate evidence. Furthermore, it 
+does not inherently provide dedicated mechanisms for 
+evidence verification or iterative retrieval.
+
+Chang et al. proposed MAIN-RAG, a multi-agent filtering 
+framework designed to improve the relevance and quality 
+of retrieved documents through collaborative filtering 
+\cite{chang2025mainrag}. Inspired by this approach, our 
+system incorporates evidence filtering and verification 
+within the higher education admission domain. However, 
+rather than reproducing the original consensus-based 
+architecture, the proposed framework integrates 
+specialized agents for query planning, university 
+research, evidence verification, and personalized 
+academic guidance.
+
+The all-MiniLM-L6-v2 model generates 384-dimensional 
+dense representations for semantic similarity and 
+information retrieval \cite{minilm}. While semantic 
+similarity facilitates relevant document retrieval, 
+it alone cannot guarantee evidence diversity, factual 
+support, or alignment with program-specific admission 
+requirements.
+
+\subsection{Research Gap and Motivation}
+
+Existing RAG approaches do not necessarily address 
+the combined challenges of redundant evidence, 
+program-specific information, incomplete admission 
+requirements, and individual academic qualifications. 
+These challenges are particularly relevant to higher 
+education admission guidance, where unsupported or 
+outdated recommendations may mislead prospective 
+students.
+
+To address these gaps, our research work proposes a four-agent 
+RAG framework incorporating diversity-aware retrieval, 
+program-specific evidence verification, bounded 
+re-retrieval, and student-profile-based recommendations. 
+The framework aims to improve evidence diversity, 
+identify unsupported claims, and provide transparent, 
+personalized academic guidance while explicitly 
+acknowledging information uncertainty.
+
+\section{Proposed Methodology}
+\subsection{Dataset Description}
+
+Our research work utilizes the Canadian Academic Pathfinder 
+(CPath) dataset, publicly available on Hugging Face 
+under the Apache 2.0 license \cite{cpath_dataset}. 
+The dataset contains English-language question--answer 
+records covering university admission requirements, 
+academic programs, prerequisites, and research 
+opportunities, accompanied by source URLs and metadata.
+
+The original corpus comprises 23,971 records, including 
+20,695 University of Toronto and 3,276 McGill University 
+records. To maintain institutional consistency, this 
+study focuses exclusively on the University of Toronto.
+
+Following relevance filtering, text cleaning, and 
+deduplication, 7,489 candidate records were retained, 
+yielding 1,167 distinct answer IDs and 1,396 
+source--answer entries associated with 364 unique URLs. 
+The processed text was segmented into 180-word chunks 
+with a 30-word overlap, resulting in 3,735 text chunks 
+for semantic retrieval. Source URLs and document 
+identifiers were preserved to support evidence 
+traceability.
+\begin{table}[htbp]
+\caption{Knowledge Corpus and Processing Stages}
+\label{tab:data}
+\centering
+\begin{tabular}{lr}
+\toprule
+\textbf{Stage} & \textbf{Count}\\
+\midrule
+Raw JSON records (reported) & 23,971\\
+Toronto-labeled records (reported) & 20,695\\
+McGill-labeled records (reported) & 3,276\\
+Cleaned Toronto candidate records & 7,489\\
+Distinct answer IDs & 1,167\\
+Source--answer entries & 1,396\\
+Unique source URLs & 364\\
+Final text chunks & 3,735\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The knowledge base originates from a CPath question--answer-style dataset with text, university labels, source URLs, and metadata. The project restricts its indexed corpus to Toronto, excluding McGill-related records. Table~\ref{tab:data} summarizes recorded processing stages; final source and chunk counts agree with the supplied JSONL files.
+
+
+\subsection{Dataset Preprocessing}
+
+
+Preprocessing removes out-of-scope and weak content and reduces redundancy while retaining provenance. The handover guide reports 180-word chunks and 30-word overlap. Final files retain chunk IDs, source IDs, answer IDs, URLs, text, and program metadata. Exact filtering parameters and source licensing should be confirmed from the original preprocessing notebook. The corpus is static; links indicate provenance rather than current policy verification.
+
+\subsection{Embeddings and Vector Index}
+Text passages are encoded into 384-dimensional vectors using all-MiniLM-L6-v2. Queries are normalized and encoded with the same model. The persistent ChromaDB collection, \texttt{toronto\_admission\_rag}, retrieves passages by vector distance. The implementation uses the heuristic
+\begin{equation}
+s_i=\max(0,\min(1,1-d_i)),
+\end{equation}
+where $d_i$ denotes the retrieved distance. The score is not a probability of correctness.
+
+
+
+
+\subsection{Multi-Agent Architecture}
+Figure~\ref{fig:retrieval} depicts the four agents and conditional feedback loop controlled by a central LangGraph orchestrator. The controller maintains shared state and is not a fifth AI agent. Typed Pydantic schemas facilitate structured exchanges between agents.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{metho.png}
+\caption{Four Agents Workflow diagram}
+\label{fig:retrieval}
+\end{figure}
+
+
+% \begin{figure}[htbp]
+% \centering
+% \resizebox{\columnwidth}{!}{%
+% \begin{tikzpicture}[font=\footnotesize, block/.style={draw,rounded corners,align=center,minimum height=8mm,text width=4cm,fill=blue!6}, arr/.style={-{Latex[length=2mm]},thick}, decision/.style={draw,diamond,aspect=2.4,align=center,inner sep=1pt,text width=2.2cm,font=\scriptsize},node distance=4mm]
+% \node[block] (input) {Student query and profile};
+% \node[block,below=of input] (planner) {Agent 1: Query Planner};
+% \node[block,below=of planner] (research) {Agent 2: University Research\\ChromaDB and candidate claims};
+% \node[block,below=of research] (verify) {Agent 3: Evidence Verification};
+% \node[decision,below=5mm of verify] (gate) {More evidence needed and retry available?};
+% \node[block,below=5mm of gate] (guide) {Agent 4: Academic Guidance};
+% \node[block,below=of guide] (output) {Guidance, checklist, citations};
+% \draw[arr] (input)--(planner);
+% \draw[arr] (planner)--(research);
+% \draw[arr] (research)--(verify);
+% \draw[arr] (verify)--(gate);
+% \draw[arr] (gate)--node[right]{No}(guide);
+% \draw[arr] (gate.east)--++(.9,0) |- node[pos=.25,right,align=left,font=\scriptsize]{Yes: revise\\queries\\(max. 2)} (research.east);
+% \draw[arr] (guide)--(output);
+% \end{tikzpicture}}
+% \caption{Four-agent workflow and conditional re-retrieval controlled by LangGraph.}
+% \label{fig:architecture}
+% \end{figure}
+
+\textbf{Agent 1: Query Planner.} The planner identifies intent, target degree, program, and applicable student profile fields. It generates a structured plan, search queries, information requirements, and clarification needs.
+
+\textbf{Agent 2: University Research.} The research agent retrieves evidence for each planned query and extracts candidate claims with passage IDs and URLs. Evidence from subsequent searches is merged by chunk ID, retaining at most 16 passages in distance order.
+
+\textbf{Agent 3: Evidence Verification.} The verifier assesses query relevance, program alignment, claim support, evidence completeness, traceability, uncertainty, and redundancy. Supported, uncertain, and unsupported categories use heuristic score bands of 0.80--1.00, 0.45--0.79, and 0--0.44, respectively. These scores are not calibrated probabilities. The agent also reports evidence sufficiency and targeted queries for missing information.
+
+\textbf{Agent 4: Academic Guidance.} Verified claims and declared student qualifications are combined into guidance and a cited requirement checklist. Possible statuses are met, not met, action needed, unknown, and not applicable. The output discloses uncertainty, avoids unsupported international GPA conversions, and does not guarantee admission.
+
+\subsection{Diversity-Aware Retrieval}
+Candidates are deduplicated by chunk ID and ordered by increasing distance. A passage $p$ is selected only when the counts of previously selected passages with its answer ID $a(p)$ and source URL $u(p)$ satisfy
+\begin{equation}
+n_{a(p)}<2,\qquad n_{u(p)}<3.
+\end{equation}
+The restrictions reduce repeated evidence while retaining multiple passages from relevant sources. The agentic pipeline requests up to 15 candidates per query and selects up to 12 passages in each retrieval attempt.
+
+\subsection{Conditional Re-retrieval}
+After verification, the orchestrator checks the evidence sufficiency flag, targeted queries or missing details, and the retry budget. If evidence is insufficient and a retry is available, it revises the search queries and routes back to Agent 2. Otherwise, the controller proceeds to Agent 4. The default budget is two additional retries, yielding at most three research attempts. Unresolved requirements are explicitly disclosed.
+
+\section{Implementation and Experimental Setup}
+\subsection{System Configuration}
+The prototype uses Python, LangGraph, Pydantic, Gemini structured generation, ChromaDB, and Streamlit. Profile fields include degree, discipline, GPA and scale, language scores, and program preferences. The interface displays guidance, citations, checklists, and agent traces.
+\begin{table}[htbp]
+\caption{Implementation and Retrieval Settings}
+\label{tab:config}
+\centering
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+\textbf{Component} & \textbf{Setting}\\
+\midrule
+Embedding & all-MiniLM-L6-v2; 384 dimensions\\
+Vector database & ChromaDB 1.5.9\\
+Controller & LangGraph StateGraph\\
+LLM & Gemini 3.1 Flash-Lite\\
+Development & Python 3.11, Windows (reported)\\
+Data preparation & Kaggle, CPU indexing (reported)\\
+Baseline & One-shot retrieval; default Top-8\\
+Agentic retrieval & 15 candidates/query; 12 selected/attempt\\
+Retries & 2 additional attempts\\
+Offline benchmark & Raw Top-10 vs. diverse Top-10 cap\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Baseline and Evaluation Protocol}
+The conventional RAG baseline embeds the query, retrieves passages with a single search, and generates a response using the retrieved evidence and optional student profile. It has no separate planning, verification, or targeted re-retrieval component. Both systems use the same corpus; the final answer-level evaluation should fix the exact model and settings and record the execution environment.
+
+The completed offline benchmark evaluates 12 questions spanning admission requirements, documents, program discovery, personalization, language requirements, mismatched programs, and out-of-scope requests. Raw retrieval returns the nearest ten candidates; diversity-aware retrieval scans up to 15 candidates with a final cap of ten. This is a retrieval-only comparison, not a complete end-to-end experiment.
+
+Answer-level redundancy is defined as
+\begin{equation}
+R=1-\frac{|A|}{N},
+\end{equation}
+where $N$ is the number of passages carrying answer IDs and $|A|$ is the number of unique answer IDs. The benchmark also records mean unique answer IDs, unique source URLs, and similarity.
+
+
+\section{Results and Discussion}
+\subsection{Offline Retrieval Performance}
+Table~\ref{tab:results} presents averages from the saved retrieval comparison CSV for 12 questions.
+\begin{table}[htbp]
+\caption{Measured Offline Retrieval Comparison}
+\label{tab:results}
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Metric} & \textbf{Raw} & \textbf{Diverse}\\
+\midrule
+Redundancy (\%) $\downarrow$ & 20.83 & \textbf{12.78}\\
+Unique answer IDs $\uparrow$ & 7.92 & \textbf{8.67}\\
+Unique URLs $\uparrow$ & 7.25 & \textbf{7.83}\\
+Mean similarity & \textbf{0.6172} & 0.6153\\
+Mean passage count & 10.00 & 9.92\\
+\bottomrule
+\end{tabular}
+\end{table}
+Redundancy decreases by 8.05 percentage points, corresponding to approximately 38.7\% relative reduction. Mean unique URLs increase by 0.58 per question. Mean similarity decreases slightly, suggesting a trade-off between nearest-neighbor selection and diversity; mean passage count also differs because caps may prevent filling the quota.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{retrieval_redundancy_chart.png}
+\caption{Question-wise redundancy from the recorded offline benchmark.}
+\label{fig:retrieval}
+\end{figure}
+
+The largest decrease occurs for Q05, concerning English proficiency, from 70.00\% to 33.33\%. Q01 decreases from 40\% to 20\%, while several questions retain identical redundancy. These results indicate improved evidence diversity, not demonstrated improvements in answer correctness, faithfulness, or admission outcomes.
+
+\subsection{End-to-End Comparison}
+\begin{table}[htbp]
+\caption{Pending End-to-End Metrics}
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Metric} & \textbf{Baseline} & \textbf{Agentic}\\
+\midrule
+Mean Token Usage & 2669 & 13484.5\\
+Mean Response latency (s) & 2.62 & 9.12\\
+Mean LLM calls & 1.00 & 4.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+The end-to-end evaluation reveals a computational 
+trade-off between conventional and Agentic RAG. The 
+proposed framework consumes approximately 5.05 times 
+more tokens (13,484.5 vs. 2,669) and exhibits 3.48 times 
+higher response latency (9.12 s vs. 2.62 s). Furthermore, 
+the mean number of LLM calls increases from 1 to 4, 
+reflecting the additional query planning, evidence 
+verification, and personalized guidance stages. These 
+results quantify the computational overhead of the 
+multi-agent architecture, while its benefits in answer 
+quality require separate evaluation.
+
+\subsection{Qualitative Demonstration and Failure Analysis}
+
+A representative admission scenario considers a student 
+with a BSc in CSE, a CGPA of 3.40/4.00, and an IELTS 
+score of 7.0 seeking an AI-related master's program at 
+the University of Toronto. The scenario illustrates 
+the proposed framework's query planning, program-specific 
+evidence retrieval, claim verification, and personalized 
+academic guidance capabilities.
+
+The framework preserves evidence traceability through 
+chunk identifiers and source URLs, distinguishes supported 
+requirements from uncertain information, and enables 
+conditional re-retrieval when evidence is insufficient. 
+Source URLs serve as corpus provenance rather than 
+confirmation of current university admission policies.
+
+During cloud deployment, transient Gemini API HTTP 503 
+errors caused structured generation failures across 
+different agents. Retry mechanisms and model configuration 
+adjustments were attempted to mitigate these interruptions. 
+
+
+\subsection{System Deployment and User Interface}
+
+To demonstrate the practical applicability of the proposed 
+framework, the four-agent RAG system was deployed on 
+Streamlit Community Cloud as an interactive graduate 
+admission guidance application. The platform enables 
+prospective students to submit admission-related queries 
+and provide academic profiles for personalized guidance. 
+It integrates semantic retrieval, evidence verification, 
+eligibility assessment, and transparent source attribution 
+within a unified interface. Furthermore, the application 
+supports direct comparison between conventional and 
+Agentic RAG, while exposing agent execution traces and 
+computational performance metrics. The following figures 
+illustrate the deployed interface and its core 
+functionalities.
+
+
+
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{1.jpg}
+\caption{Streamlit-based interface of the proposed Agentic RAG system}
+\label{fig:Stream1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{2.jpg}
+\caption{Profile-aware eligibility checklist with uncertainty handling}
+\label{fig:Stream2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{3.jpg}
+\caption{Evidence verification with claim-level support assessment and source provenance}
+\label{fig:Stream3}
+\end{figure}
+
+
+As observed from the live Streamlit dashboard in 
+Figures~\ref{fig:Stream1}--\ref{fig:Stream3}, the proposed 
+Agentic RAG framework provides an interactive and 
+evidence-aware admission guidance platform. 
+Figure~\ref{fig:Stream1} presents the user interface for 
+admission queries and student profile inputs, while 
+Figure~\ref{fig:Stream2} demonstrates the structured 
+eligibility checklist, uncertainty handling, and 
+recommended next actions. Figure~\ref{fig:Stream3} 
+illustrates claim-level evidence verification through 
+support scores, retrieved passage excerpts, chunk 
+identifiers, and source URLs. These functionalities 
+demonstrate the practical integration of personalized 
+academic guidance, evidence traceability, and transparent 
+uncertainty management within the deployed system.
+
+
+
+\section{Limitations and Future Work}
+
+Despite its practical deployment and improved retrieval 
+diversity, the proposed framework has several limitations. 
+The knowledge base is restricted to the University of 
+Toronto and relies on a static CPath-derived corpus, 
+whose source information is not independently verified 
+against current university admission policies. The 
+12-question retrieval benchmark limits the generalizability 
+of the experimental findings. Furthermore, heuristic 
+LLM-based evidence verification does not guarantee 
+factual correctness or independently validated 
+answer faithfulness.
+
+The multi-agent architecture introduces additional 
+computational overhead in terms of token consumption, 
+response latency, and LLM calls. Dependence on external 
+LLM services also introduces operational constraints, 
+including transient API availability failures observed 
+during deployment.
+
+Future work will focus on expanding institutional 
+coverage, integrating regularly updated authoritative 
+admission sources, and optimizing agent coordination 
+to reduce computational overhead. Additional improvements 
+include larger evaluation benchmarks, independent 
+assessment of answer correctness and faithfulness, 
+and enhanced fault-tolerance mechanisms for reliable 
+cloud deployment.
+
+\section{Conclusion}
+
+Our research work presents a four-agent RAG framework for 
+personalized higher education admission guidance, 
+integrating structured query planning, diversity-aware 
+semantic retrieval, evidence verification, and academic 
+recommendation through a central LangGraph orchestrator. 
+The bounded re-retrieval mechanism enables targeted 
+evidence refinement while explicitly communicating 
+unresolved admission requirements.
+
+Experimental results demonstrate a relative reduction 
+of approximately 38.7\% in retrieval redundancy, from 
+20.83\% to 12.78\%, alongside an increase in mean unique 
+source URLs from 7.25 to 7.83. End-to-end evaluation 
+reveals increased computational requirements, with 
+mean response latency of 9.12 seconds, mean token usage 
+of 13,484.5, and four LLM calls per query, compared with 
+2.62 seconds, 2,669 tokens, and one LLM call for 
+conventional RAG.
+
+The successful Streamlit deployment demonstrates the 
+practical integration of personalized eligibility 
+assessment, claim-level evidence verification, source 
+traceability, and uncertainty disclosure. Overall, 
+the proposed framework improves retrieval diversity 
+while introducing additional computational costs. 
+Further independent answer-quality evaluation and 
+system optimization are necessary to establish its 
+broader effectiveness and scalability.
+
+
+\section*{Group Contributions and Reproducibility}
+
+\textbf{Group 06:} The responsibilities were distributed 
+among the group members as follows:
+
+\begin{itemize}
+    \item \textbf{Ahnaf Shahadat Taseen (50\%):}
+    System architecture design, multi-agent implementation, 
+    LangGraph orchestration, vector database integration, 
+    and Streamlit deployment.
+
+    \item \textbf{Mahia Mehrun Safa (30\%):}
+    Research methodology, literature review, experimental 
+    result analysis, performance interpretation, 
+    visualization, and IEEE report preparation.
+
+    \item \textbf{Sadika Parvin Mumu (20\%):}
+    Dataset exploration, preprocessing support, 
+    experimental testing, result validation, 
+    and presentation preparation.
+\end{itemize}
+
+\textbf{Reproducibility:} To facilitate reproducibility, 
+the project repository provides the source code, processed 
+dataset, dependency specifications, configuration settings, 
+evaluation scripts, test questions, and measured experimental 
+results. The implemented framework can be reproduced using 
+the documented execution environment and configuration 
+instructions. API credentials are excluded from the 
+repository to ensure security.
+
+\noindent\textbf{GitHub Repository: }
+\href{https://github.com/Ahnaf-Shahadat-Taseen/AIML507_Group06_Agentic_RAG_for_Higher_Education_Admission_Guidance}
+{Group 06 Project Repository}.
+
+\noindent\textbf{Live Application: }
+\href{https://aiml507group06agenticragforhighereducationadmissionguidance-x8.streamlit.app/}
+{Streamlit Admission Guidance System}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{ref}
+
+
+\end{document}
